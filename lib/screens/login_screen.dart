@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../core/config/api_config.dart';
 import '../core/theme/zylu_theme.dart';
 import '../services/employee_api_service.dart';
 import '../widgets/zylu_logo.dart';
@@ -36,14 +35,6 @@ class _LoginScreenState extends State<LoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
-  }
-
-  void _fillDemoCredentials() {
-    setState(() {
-      _emailController.text = LoginScreen.demoEmail;
-      _passwordController.text = LoginScreen.demoPassword;
-      _authError = null;
-    });
   }
 
   Future<void> _submit() async {
@@ -218,73 +209,6 @@ class _LoginScreenState extends State<LoginScreen> {
                           )
                         : const Text('Sign In'),
                   ),
-
-                  if (ApiConfig.allowOfflineDemoAuth) ...[
-                    const SizedBox(height: 22),
-
-                    // Demo Admin Credentials Card (Debug / QA only)
-                    Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(
-                      color: ZyluColors.surfaceLight,
-                      borderRadius: BorderRadius.circular(16),
-                      border: Border.all(color: ZyluColors.borderLight),
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            const Text(
-                              'Admin Credentials',
-                              style: TextStyle(
-                                color: ZyluColors.textPrimary,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            TextButton(
-                              onPressed: _fillDemoCredentials,
-                              style: TextButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 10,
-                                  vertical: 4,
-                                ),
-                                minimumSize: Size.zero,
-                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                              ),
-                              child: const Text(
-                                'Auto-Fill',
-                                style: TextStyle(
-                                  color: ZyluColors.primaryRed,
-                                  fontSize: 12.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 6),
-                        const Text(
-                          'Email: ${LoginScreen.demoEmail}',
-                          style: TextStyle(
-                            color: ZyluColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                        const SizedBox(height: 2),
-                        const Text(
-                          'Password: ${LoginScreen.demoPassword}',
-                          style: TextStyle(
-                            color: ZyluColors.textSecondary,
-                            fontSize: 12.5,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ],
                 ],
               ),
             ),

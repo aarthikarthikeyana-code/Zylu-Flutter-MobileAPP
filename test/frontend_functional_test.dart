@@ -164,7 +164,7 @@ EmployeeStore _createMockStore() {
 }
 
 void main() {
-  testWidgets('Login Screen validates credentials and signs in via Auto-Fill',
+  testWidgets('Login Screen validates credentials and signs in manually',
       (tester) async {
     var loggedIn = false;
     await tester.pumpWidget(
@@ -186,9 +186,13 @@ void main() {
     expect(find.text('Invalid admin email or password.'), findsOneWidget);
     expect(loggedIn, isFalse);
 
-    // Auto-Fill & Sign In
-    await tester.tap(find.text('Auto-Fill'));
-    await tester.pump();
+    // Manual valid Sign In (no Auto-Fill card)
+    expect(find.text('Auto-Fill'), findsNothing);
+    await tester.enterText(
+      find.byType(TextFormField).first,
+      'admin@zylu.com',
+    );
+    await tester.enterText(find.byType(TextFormField).last, 'zylu@2026');
     await tester.tap(find.text('Sign In'));
     await tester.pump(const Duration(milliseconds: 500));
 
