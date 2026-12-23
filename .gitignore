@@ -49,8 +49,16 @@ app.*.map.json
 *.jks
 *.keystore
 
-# Laravel environment
+# Build outputs & packages
+*.apk
+*.aab
+android/.kotlin/
+
+# Laravel environment, dependencies & caches
 /backend/.env
+/backend/vendor/
+/backend/.phpunit.cache/
+/backend/storage/*.key
 
 # Widget Preview related
 .widget_preview/
