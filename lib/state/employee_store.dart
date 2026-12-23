@@ -14,10 +14,12 @@ class EmployeeStore extends ChangeNotifier {
   }) : _apiService = apiService ?? EmployeeApiService();
 
   static const String _offlineStorageKey = 'zylu_offline_employees_v1';
+  static const String _newlyAddedStorageKey = 'zylu_newly_added_ids_v1';
 
   final EmployeeApiService _apiService;
   final List<Employee> _employees = <Employee>[];
   final List<Employee> _offlineDb = List<Employee>.from(_fallbackEmployees);
+  final Set<String> _newlyAddedIds = <String>{};
   bool _offlineDbLoaded = false;
 
   DashboardStats _stats = const DashboardStats(
@@ -65,6 +67,8 @@ class EmployeeStore extends ChangeNotifier {
   bool get isOfflineMode => _isOfflineMode;
   String? get errorMessage => _errorMessage;
   bool get hasMorePages => _currentPage < _lastPage;
+  bool isNewlyAdded(Employee employee) =>
+      _newlyAddedIds.contains(employee.id.toUpperCase());
 
   int get totalCount => _stats.totalEmployees;
   int get activeCount => _stats.activeEmployees;
@@ -253,6 +257,8 @@ class EmployeeStore extends ChangeNotifier {
     }
     try {
       final created = await _apiService.createEmployee(employee);
+      _newlyAddedIds.add(created.id.toUpperCase());
+      await _saveOfflineDb();
       await refreshAll();
       return created;
     } on ApiException catch (e) {
@@ -290,6 +296,8 @@ class EmployeeStore extends ChangeNotifier {
     }
     try {
       await _apiService.deleteEmployee(targetId);
+      _newlyAddedIds.remove(employee.id.toUpperCase());
+      await _saveOfflineDb();
       await refreshAll();
     } on ApiException catch (e) {
       if (_isConnectionFailure(e)) {
@@ -384,6 +392,12 @@ class EmployeeStore extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance()
           .timeout(const Duration(seconds: 2));
+      final savedIds = prefs.getStringList(_newlyAddedStorageKey);
+      if (savedIds != null) {
+        _newlyAddedIds
+          ..clear()
+          ..addAll(savedIds.map((e) => e.toUpperCase()));
+      }
       final raw = prefs.getString(_offlineStorageKey);
       if (raw == null || raw.isEmpty) return;
       final decoded = jsonDecode(raw);
@@ -416,6 +430,10 @@ class EmployeeStore extends ChangeNotifier {
           )
           .toList();
       await prefs.setString(_offlineStorageKey, jsonEncode(payload));
+      await prefs.setStringList(
+        _newlyAddedStorageKey,
+        _newlyAddedIds.toList(),
+      );
     } catch (_) {
       // Ignore persistence errors in unsupported/test environments.
     }
@@ -440,6 +458,7 @@ class EmployeeStore extends ChangeNotifier {
             1;
     final created = employee.copyWith(dbId: nextDbId);
     _offlineDb.insert(0, created);
+    _newlyAddedIds.add(created.id.toUpperCase());
     _syncFromOfflineFallback();
     notifyListeners();
     await _saveOfflineDb();
@@ -467,6 +486,7 @@ class EmployeeStore extends ChangeNotifier {
           (employee.dbId != null && e.dbId == employee.dbId) ||
           e.id == employee.id,
     );
+    _newlyAddedIds.remove(employee.id.toUpperCase());
     _syncFromOfflineFallback();
     notifyListeners();
     await _saveOfflineDb();

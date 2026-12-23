@@ -345,6 +345,7 @@ void main() {
       final restored = store2.findById('EMP099');
       expect(restored, isNotNull);
       expect(restored!.name, 'Persistent User');
+      expect(store2.isNewlyAdded(restored), isTrue);
     });
   });
 }

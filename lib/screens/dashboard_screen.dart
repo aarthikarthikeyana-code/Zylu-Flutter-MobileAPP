@@ -498,6 +498,7 @@ class DashboardScreen extends StatelessWidget {
           else
             ...recent.map((emp) {
               final eligible = emp.isEligibleForGreenHighlight();
+              final isNew = store.isNewlyAdded(emp);
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Zylu3DCard(
@@ -507,7 +508,19 @@ class DashboardScreen extends StatelessWidget {
                     horizontal: 14,
                     vertical: 12,
                   ),
-                  boxShadow: ZyluShadows.card,
+                  backgroundColor: eligible
+                      ? ZyluColors.surfaceCard
+                      : (isNew
+                          ? ZyluColors.primaryRedTint
+                          : ZyluColors.surfaceCard),
+                  borderColor: eligible
+                      ? ZyluColors.borderLight
+                      : (isNew
+                          ? ZyluColors.primaryRed.withValues(alpha: 0.35)
+                          : ZyluColors.borderLight),
+                  boxShadow: isNew && !eligible
+                      ? ZyluShadows.redGlow
+                      : ZyluShadows.card,
                   child: Row(
                     children: [
                       EmployeeAvatar(
@@ -541,6 +554,28 @@ class DashboardScreen extends StatelessWidget {
                           ],
                         ),
                       ),
+                      if (isNew) ...[
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 8,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ZyluColors.primaryRed,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            'NEW',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 10.5,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: 0.4,
+                            ),
+                          ),
+                        ),
+                        if (eligible) const SizedBox(width: 6),
+                      ],
                       if (eligible)
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -560,7 +595,7 @@ class DashboardScreen extends StatelessWidget {
                             ),
                           ),
                         )
-                      else
+                      else if (!isNew)
                         const Icon(
                           Icons.chevron_right_rounded,
                           color: ZyluColors.textMuted,

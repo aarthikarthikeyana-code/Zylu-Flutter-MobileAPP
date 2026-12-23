@@ -381,6 +381,7 @@ class _EmployeeDirectoryScreenState extends State<EmployeeDirectoryScreen> {
                                 final emp = employees[index];
                                 return _EmployeeDirectoryCard(
                                   employee: emp,
+                                  isNew: widget.store.isNewlyAdded(emp),
                                   onTap: () =>
                                       widget.onOpenEmployeeDetails(emp),
                                 );
@@ -464,10 +465,12 @@ class _EmployeeDirectoryCard extends StatelessWidget {
   const _EmployeeDirectoryCard({
     required this.employee,
     required this.onTap,
+    this.isNew = false,
   });
 
   final Employee employee;
   final VoidCallback onTap;
+  final bool isNew;
 
   @override
   Widget build(BuildContext context) {
@@ -479,11 +482,15 @@ class _EmployeeDirectoryCard extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
       backgroundColor: eligible
           ? ZyluColors.eligibleGreenSurface
-          : ZyluColors.surfaceCard,
+          : (isNew ? ZyluColors.primaryRedTint : ZyluColors.surfaceCard),
       borderColor: eligible
           ? ZyluColors.eligibleGreenBorder
-          : ZyluColors.borderLight,
-      boxShadow: eligible ? ZyluShadows.greenGlow : ZyluShadows.card,
+          : (isNew
+              ? ZyluColors.primaryRed.withValues(alpha: 0.42)
+              : ZyluColors.borderLight),
+      boxShadow: eligible
+          ? ZyluShadows.greenGlow
+          : (isNew ? ZyluShadows.redGlow : ZyluShadows.card),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
@@ -538,25 +545,52 @@ class _EmployeeDirectoryCard extends StatelessWidget {
                   ),
                 ],
               ),
-              if (eligible) ...[
+              if (eligible || isNew) ...[
                 const SizedBox(height: 10),
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: ZyluColors.eligibleGreen,
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: const Text(
-                    '5+ Years • Active',
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 11.5,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 6,
+                  children: [
+                    if (isNew)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ZyluColors.primaryRed,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          'NEWLY ADDED',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11,
+                            fontWeight: FontWeight.w800,
+                            letterSpacing: 0.4,
+                          ),
+                        ),
+                      ),
+                    if (eligible)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ZyluColors.eligibleGreen,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: const Text(
+                          '5+ Years • Active',
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ],

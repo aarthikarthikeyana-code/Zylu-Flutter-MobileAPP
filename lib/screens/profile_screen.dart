@@ -125,27 +125,9 @@ class ProfileScreen extends StatelessWidget {
           const ZyluEntrance(
             delayMs: 120,
             child: _ProfileTile(
-              icon: Icons.verified_rounded,
-              title: 'Tenure Rule',
-              subtitle: 'Active employees > 5 years highlighted in #16A34A',
-            ),
-          ),
-          const SizedBox(height: 10),
-          const ZyluEntrance(
-            delayMs: 170,
-            child: _ProfileTile(
               icon: Icons.business_center_rounded,
               title: 'Organization',
               subtitle: 'Zylu Technologies Pvt. Ltd.',
-            ),
-          ),
-          const SizedBox(height: 10),
-          const ZyluEntrance(
-            delayMs: 220,
-            child: _ProfileTile(
-              icon: Icons.phone_android_rounded,
-              title: 'Application Version',
-              subtitle: 'Zylu Employee Management v1.0.0',
             ),
           ),
           if (onLogout != null) ...[
