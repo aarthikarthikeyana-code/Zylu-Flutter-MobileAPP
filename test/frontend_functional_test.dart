@@ -4,10 +4,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:zylu_employee_management/core/theme/zylu_theme.dart';
+import 'package:zylu_employee_management/core/utils/country_phone.dart';
+import 'package:zylu_employee_management/models/employee.dart';
 import 'package:zylu_employee_management/screens/add_employee_screen.dart';
 import 'package:zylu_employee_management/screens/employee_details_screen.dart';
 import 'package:zylu_employee_management/screens/login_screen.dart';
 import 'package:zylu_employee_management/screens/main_shell.dart';
+import 'package:zylu_employee_management/screens/splash_screen.dart';
 import 'package:zylu_employee_management/services/employee_api_service.dart';
 import 'package:zylu_employee_management/state/employee_store.dart';
 
@@ -326,40 +329,133 @@ void main() {
     expect(find.text('Email is required'), findsOneWidget);
     expect(find.text('Phone number is required'), findsOneWidget);
 
-    // Invalid email & short phone
+    // Invalid email & short phone for India (+91)
     await tester.enterText(
       find.widgetWithText(TextFormField, 'Enter email address'),
       'invalid-email',
     );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'e.g. +91 9876543210'),
+      find.widgetWithText(TextFormField, 'e.g. 9876543210'),
       '12345',
     );
     await tester.pumpAndSettle();
     expect(find.text('Enter a valid email address'), findsOneWidget);
-    expect(find.text('Enter a valid 10-digit mobile number'), findsOneWidget);
+    expect(
+      find.text('Enter a valid 10-digit mobile number for India (+91)'),
+      findsOneWidget,
+    );
 
-    // Invalid 10-digit starting digit
+    // Invalid 10-digit starting digit for India (+91)
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'e.g. +91 9876543210'),
+      find.widgetWithText(TextFormField, 'e.g. 9876543210'),
       '1234567890',
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('Mobile number must start with 6, 7, 8, or 9'),
+      find.text('India mobile number must start with 6, 7, 8, or 9'),
       findsOneWidget,
     );
 
-    // Valid +91 mobile clears phone error
+    // >10 digits for India (+91) is rejected by validator and truncated by formatter
+    expect(
+      CountryPhoneData.india.validateLocalNumber('987654321099'),
+      'Enter a valid 10-digit mobile number for India (+91)',
+    );
     await tester.enterText(
-      find.widgetWithText(TextFormField, 'e.g. +91 9876543210'),
-      '+91 9876543210',
+      find.widgetWithText(TextFormField, 'e.g. 9876543210'),
+      '9876543210',
     );
     await tester.pumpAndSettle();
     expect(
-      find.text('Mobile number must start with 6, 7, 8, or 9'),
+      find.text('India mobile number must start with 6, 7, 8, or 9'),
       findsNothing,
     );
-    expect(find.text('Enter a valid 10-digit mobile number'), findsNothing);
+
+    // Open searchable country picker, select UAE (+971), validate 9-digit rule
+    await tester.tap(find.text('+91'));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Search country or dial code...'),
+      'Emirates',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('United Arab Emirates'));
+    await tester.pumpAndSettle();
+    expect(find.text('+971'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. 501234567'),
+      '50123456',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid 9-digit mobile number for United Arab Emirates (+971)'),
+      findsOneWidget,
+    );
+
+    await tester.enterText(
+      find.widgetWithText(TextFormField, 'e.g. 501234567'),
+      '501234567',
+    );
+    await tester.pumpAndSettle();
+    expect(
+      find.text('Enter a valid 9-digit mobile number for United Arab Emirates (+971)'),
+      findsNothing,
+    );
+  });
+
+  testWidgets('Edit Employee parses existing E.164 phone and country code',
+      (tester) async {
+    final store = _createMockStore();
+    await store.initialize();
+
+    final uaeEmp = Employee(
+      dbId: 10,
+      id: 'EMP099',
+      name: 'Nadia Ali',
+      email: 'nadia@zylu.com',
+      phone: '+971501234567',
+      designation: 'Product Manager',
+      department: 'Product',
+      joiningDate: DateTime(2022, 1, 10),
+      isActive: true,
+    );
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ZyluTheme.lightTheme,
+        home: AddEmployeeScreen(
+          store: store,
+          existingEmployee: uaeEmp,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('+971'), findsOneWidget);
+    expect(find.text('501234567'), findsOneWidget);
+    expect(CountryPhoneData.parse('+91 9876543210').localDigits, '9876543210');
+  });
+
+  testWidgets('SplashScreen animates and triggers onFinished exactly once',
+      (tester) async {
+    var finishCount = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ZyluTheme.lightTheme,
+        home: SplashScreen(onFinished: () => finishCount++),
+      ),
+    );
+
+    expect(find.text('Employee\nManagement'), findsOneWidget);
+    expect(find.text('Smart People. Stronger Team.'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 2500));
+    expect(finishCount, 1);
+
+    // Extra tap after completion must not trigger duplicate navigation
+    await tester.tap(find.byType(SplashScreen));
+    await tester.pump();
+    expect(finishCount, 1);
   });
 }

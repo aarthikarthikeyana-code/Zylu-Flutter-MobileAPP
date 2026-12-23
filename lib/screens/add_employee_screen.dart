@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../core/theme/zylu_theme.dart';
+import '../core/utils/country_phone.dart';
 import '../models/employee.dart';
 import '../services/employee_api_service.dart';
 import '../state/employee_store.dart';
@@ -34,6 +35,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
   DateTime? _joiningDate;
   bool _isActive = true;
   bool _isSubmitting = false;
+  CountryPhone _selectedCountry = CountryPhoneData.india;
 
   static const List<String> _designations = <String>[
     'Flutter Developer',
@@ -75,7 +77,9 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     );
     _nameController = TextEditingController(text: existing?.name ?? '');
     _emailController = TextEditingController(text: existing?.email ?? '');
-    _phoneController = TextEditingController(text: existing?.phone ?? '');
+    final parsedPhone = CountryPhoneData.parse(existing?.phone);
+    _selectedCountry = parsedPhone.country;
+    _phoneController = TextEditingController(text: parsedPhone.localDigits);
     _designation = existing?.designation;
     _department = existing?.department;
     _location = existing?.location ?? 'Chennai';
@@ -90,6 +94,153 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
     _emailController.dispose();
     _phoneController.dispose();
     super.dispose();
+  }
+
+  Future<void> _pickCountry() async {
+    String query = '';
+    final selected = await showModalBottomSheet<CountryPhone>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: ZyluColors.background,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            final q = query.trim().toLowerCase();
+            final filtered = CountryPhoneData.countries.where((c) {
+              if (q.isEmpty) return true;
+              return c.name.toLowerCase().contains(q) ||
+                  c.dialCode.toLowerCase().contains(q) ||
+                  c.isoCode.toLowerCase().contains(q);
+            }).toList();
+
+            return DraggableScrollableSheet(
+              initialChildSize: 0.72,
+              minChildSize: 0.45,
+              maxChildSize: 0.9,
+              expand: false,
+              builder: (context, scrollController) {
+                return Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 14, 20, 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Center(
+                        child: Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: ZyluColors.borderLight,
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      const Text(
+                        'Select Country Code',
+                        style: TextStyle(
+                          color: ZyluColors.textPrimary,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      TextField(
+                        autofocus: false,
+                        decoration: const InputDecoration(
+                          hintText: 'Search country or dial code...',
+                          prefixIcon: Icon(Icons.search_rounded),
+                        ),
+                        onChanged: (val) => setModalState(() => query = val),
+                      ),
+                      const SizedBox(height: 10),
+                      Expanded(
+                        child: filtered.isEmpty
+                            ? const Center(
+                                child: Text(
+                                  'No matching countries',
+                                  style: TextStyle(
+                                    color: ZyluColors.textSecondary,
+                                  ),
+                                ),
+                              )
+                            : ListView.separated(
+                                controller: scrollController,
+                                itemCount: filtered.length,
+                                separatorBuilder: (_, __) => const Divider(
+                                  height: 1,
+                                  color: ZyluColors.borderLight,
+                                ),
+                                itemBuilder: (context, index) {
+                                  final c = filtered[index];
+                                  final isSelected =
+                                      c.isoCode == _selectedCountry.isoCode;
+                                  return ListTile(
+                                    contentPadding: const EdgeInsets.symmetric(
+                                      horizontal: 4,
+                                      vertical: 2,
+                                    ),
+                                    leading: Text(
+                                      c.flag,
+                                      style: const TextStyle(fontSize: 22),
+                                    ),
+                                    title: Text(
+                                      c.name,
+                                      style: TextStyle(
+                                        color: ZyluColors.textPrimary,
+                                        fontWeight: isSelected
+                                            ? FontWeight.w700
+                                            : FontWeight.w500,
+                                      ),
+                                    ),
+                                    trailing: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Text(
+                                          c.dialCode,
+                                          style: TextStyle(
+                                            color: isSelected
+                                                ? ZyluColors.primaryRed
+                                                : ZyluColors.textSecondary,
+                                            fontWeight: FontWeight.w700,
+                                          ),
+                                        ),
+                                        if (isSelected) ...[
+                                          const SizedBox(width: 6),
+                                          const Icon(
+                                            Icons.check_circle_rounded,
+                                            color: ZyluColors.primaryRed,
+                                            size: 18,
+                                          ),
+                                        ],
+                                      ],
+                                    ),
+                                    onTap: () => Navigator.pop(context, c),
+                                  );
+                                },
+                              ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+
+    if (selected != null && mounted) {
+      setState(() {
+        _selectedCountry = selected;
+        final digits = _phoneController.text.replaceAll(RegExp(r'\D'), '');
+        if (digits.length > selected.maxLength) {
+          _phoneController.text = digits.substring(0, selected.maxLength);
+        }
+      });
+    }
   }
 
   Future<void> _pickJoiningDate() async {
@@ -156,7 +307,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
       id: _codeController.text.trim(),
       name: _nameController.text.trim(),
       email: _emailController.text.trim(),
-      phone: _phoneController.text.trim(),
+      phone: _selectedCountry.toE164(_phoneController.text.trim()),
       designation: _designation ?? _designations.first,
       department: _department ?? _departments.first,
       location: _location,
@@ -334,39 +485,67 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
                   const _FieldLabel(label: 'Phone Number', requiredField: true),
                   const SizedBox(height: 6),
-                  TextFormField(
-                    controller: _phoneController,
-                    keyboardType: TextInputType.phone,
-                    inputFormatters: [
-                      FilteringTextInputFormatter.allow(
-                        RegExp(r'[0-9+\-\s()]'),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      InkWell(
+                        onTap: _pickCountry,
+                        borderRadius: BorderRadius.circular(14),
+                        child: Container(
+                          height: 52,
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          decoration: BoxDecoration(
+                            color: ZyluColors.surfaceLight,
+                            borderRadius: BorderRadius.circular(14),
+                            border: Border.all(color: ZyluColors.borderLight),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(
+                                _selectedCountry.flag,
+                                style: const TextStyle(fontSize: 18),
+                              ),
+                              const SizedBox(width: 6),
+                              Text(
+                                _selectedCountry.dialCode,
+                                style: const TextStyle(
+                                  color: ZyluColors.textPrimary,
+                                  fontSize: 14,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                              const SizedBox(width: 2),
+                              const Icon(
+                                Icons.keyboard_arrow_down_rounded,
+                                size: 18,
+                                color: ZyluColors.textSecondary,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _phoneController,
+                          keyboardType: TextInputType.phone,
+                          inputFormatters: [
+                            FilteringTextInputFormatter.digitsOnly,
+                            LengthLimitingTextInputFormatter(
+                              _selectedCountry.maxLength,
+                            ),
+                          ],
+                          decoration: InputDecoration(
+                            hintText: _selectedCountry.exampleHint.isNotEmpty
+                                ? 'e.g. ${_selectedCountry.exampleHint}'
+                                : 'Enter mobile number',
+                            prefixIcon: const Icon(Icons.phone_outlined),
+                          ),
+                          validator: _selectedCountry.validateLocalNumber,
+                        ),
                       ),
                     ],
-                    decoration: const InputDecoration(
-                      hintText: 'e.g. +91 9876543210',
-                      prefixIcon: Icon(Icons.phone_outlined),
-                    ),
-                    validator: (v) {
-                      final text = v?.trim() ?? '';
-                      if (text.isEmpty) return 'Phone number is required';
-                      if (!RegExp(r'^[0-9+\-\s()]+$').hasMatch(text)) {
-                        return 'Only digits and + - ( ) allowed';
-                      }
-                      final digits = text.replaceAll(RegExp(r'\D'), '');
-                      if (digits.length < 10 || digits.length > 15) {
-                        return 'Enter a valid 10-digit mobile number';
-                      }
-                      if (digits.length == 10 &&
-                          !RegExp(r'^[6-9]\d{9}$').hasMatch(digits)) {
-                        return 'Mobile number must start with 6, 7, 8, or 9';
-                      }
-                      if (digits.length == 12 &&
-                          digits.startsWith('91') &&
-                          !RegExp(r'^91[6-9]\d{9}$').hasMatch(digits)) {
-                        return 'Enter a valid +91 mobile number';
-                      }
-                      return null;
-                    },
                   ),
 
                   const SizedBox(height: 14),
@@ -609,7 +788,9 @@ class _StatusRadioOption extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              curve: Curves.easeOutCubic,
               width: 20,
               height: 20,
               decoration: BoxDecoration(

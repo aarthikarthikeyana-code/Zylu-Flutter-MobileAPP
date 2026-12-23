@@ -4,6 +4,7 @@ import '../core/theme/zylu_theme.dart';
 import '../models/employee.dart';
 import '../state/employee_store.dart';
 import '../widgets/employee_avatar.dart';
+import '../widgets/zylu_animations.dart';
 
 /// Screen 3: Employee Directory with search, status chips, and green >5yr active highlight.
 class EmployeeDirectoryScreen extends StatefulWidget {
@@ -403,42 +404,45 @@ class _FilterChipPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Material(
-      color: selected ? selectedColor : ZyluColors.surfaceLight,
-      borderRadius: BorderRadius.circular(999),
-      child: InkWell(
-        onTap: onTap,
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 200),
+      curve: Curves.easeOutCubic,
+      decoration: BoxDecoration(
+        color: selected ? selectedColor : ZyluColors.surfaceLight,
         borderRadius: BorderRadius.circular(999),
-        child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(999),
-            border: selected
-                ? null
-                : Border.all(color: ZyluColors.borderLight),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (icon != null) ...[
-                Icon(
-                  icon,
-                  size: 16,
-                  color: selected
-                      ? Colors.white
-                      : (iconColor ?? ZyluColors.textSecondary),
+        border: selected ? null : Border.all(color: ZyluColors.borderLight),
+      ),
+      child: Material(
+        color: Colors.transparent,
+        borderRadius: BorderRadius.circular(999),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(999),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null) ...[
+                  Icon(
+                    icon,
+                    size: 16,
+                    color: selected
+                        ? Colors.white
+                        : (iconColor ?? ZyluColors.textSecondary),
+                  ),
+                  const SizedBox(width: 5),
+                ],
+                Text(
+                  label,
+                  style: TextStyle(
+                    color: selected ? Colors.white : ZyluColors.textPrimary,
+                    fontSize: 13,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
+                  ),
                 ),
-                const SizedBox(width: 5),
               ],
-              Text(
-                label,
-                style: TextStyle(
-                  color: selected ? Colors.white : ZyluColors.textPrimary,
-                  fontSize: 13,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w600,
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
@@ -459,43 +463,48 @@ class _EmployeeDirectoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final eligible = employee.isEligibleForGreenHighlight();
 
-    return Material(
-      color: eligible
-          ? ZyluColors.eligibleGreenSurface
-          : ZyluColors.surfaceCard,
-      borderRadius: BorderRadius.circular(18),
-      child: InkWell(
-        onTap: onTap,
+    return ZyluScaleTap(
+      child: Material(
+        color: eligible
+            ? ZyluColors.eligibleGreenSurface
+            : ZyluColors.surfaceCard,
         borderRadius: BorderRadius.circular(18),
-        child: Container(
-          padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(
-              color: eligible
-                  ? ZyluColors.eligibleGreenBorder
-                  : ZyluColors.borderLight,
-              width: eligible ? 1.4 : 1,
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black.withValues(alpha: 0.035),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(18),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 220),
+            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(
+                color: eligible
+                    ? ZyluColors.eligibleGreenBorder
+                    : ZyluColors.borderLight,
+                width: eligible ? 1.4 : 1,
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.end,
-            children: [
-              Row(
-                children: [
-                  EmployeeAvatar(
-                    initials: employee.initials,
-                    variant: employee.avatarVariant,
-                    radius: 26,
-                    highlightEligible: eligible,
-                  ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: 0.035),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: [
+                Row(
+                  children: [
+                    Hero(
+                      tag: 'employee-avatar-${employee.id}',
+                      child: EmployeeAvatar(
+                        initials: employee.initials,
+                        variant: employee.avatarVariant,
+                        radius: 26,
+                        highlightEligible: eligible,
+                      ),
+                    ),
                   const SizedBox(width: 14),
                   Expanded(
                     child: Column(
@@ -560,6 +569,7 @@ class _EmployeeDirectoryCard extends StatelessWidget {
             ],
           ),
         ),
+      ),
       ),
     );
   }

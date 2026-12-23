@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
 import '../state/employee_store.dart';
+import '../widgets/zylu_animations.dart';
 
 /// Workforce analytics & eligibility breakdown tab.
 class ReportsScreen extends StatelessWidget {
@@ -46,65 +47,78 @@ class ReportsScreen extends StatelessWidget {
           const SizedBox(height: 20),
 
           // Active Ratio Card
-          Container(
-            padding: const EdgeInsets.all(18),
-            decoration: BoxDecoration(
-              color: ZyluColors.surfaceCard,
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: ZyluColors.borderLight),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    const Text(
-                      'Active Workforce Rate',
-                      style: TextStyle(
-                        fontWeight: FontWeight.w700,
-                        fontSize: 15,
-                        color: ZyluColors.textPrimary,
+          ZyluEntrance(
+            delayMs: 60,
+            child: Container(
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: ZyluColors.surfaceCard,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: ZyluColors.borderLight),
+              ),
+              child: TweenAnimationBuilder<double>(
+                tween: Tween<double>(begin: 0, end: activeRatio),
+                duration: const Duration(milliseconds: 650),
+                curve: Curves.easeOutCubic,
+                builder: (context, animatedRatio, _) {
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          const Text(
+                            'Active Workforce Rate',
+                            style: TextStyle(
+                              fontWeight: FontWeight.w700,
+                              fontSize: 15,
+                              color: ZyluColors.textPrimary,
+                            ),
+                          ),
+                          Text(
+                            '${(animatedRatio * 100).round()}%',
+                            style: const TextStyle(
+                              fontWeight: FontWeight.w800,
+                              fontSize: 18,
+                              color: ZyluColors.primaryRed,
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                    Text(
-                      '${(activeRatio * 100).round()}%',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 18,
-                        color: ZyluColors.primaryRed,
+                      const SizedBox(height: 12),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(999),
+                        child: LinearProgressIndicator(
+                          value: animatedRatio,
+                          minHeight: 10,
+                          backgroundColor: ZyluColors.surfaceLight,
+                          valueColor: const AlwaysStoppedAnimation<Color>(
+                            ZyluColors.primaryRed,
+                          ),
+                        ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(999),
-                  child: LinearProgressIndicator(
-                    value: activeRatio,
-                    minHeight: 10,
-                    backgroundColor: ZyluColors.surfaceLight,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      ZyluColors.primaryRed,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                Text(
-                  '$active of $total employees currently active',
-                  style: const TextStyle(
-                    color: ZyluColors.textSecondary,
-                    fontSize: 12.5,
-                  ),
-                ),
-              ],
+                      const SizedBox(height: 10),
+                      Text(
+                        '$active of $total employees currently active',
+                        style: const TextStyle(
+                          color: ZyluColors.textSecondary,
+                          fontSize: 12.5,
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
             ),
           ),
 
           const SizedBox(height: 14),
 
           // Eligible Green Highlight Summary
-          InkWell(
+          ZyluEntrance(
+            delayMs: 140,
+            child: ZyluScaleTap(
+              child: InkWell(
             onTap: onViewEligible,
             borderRadius: BorderRadius.circular(18),
             child: Container(
@@ -160,6 +174,8 @@ class ReportsScreen extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            ),
             ),
           ),
 

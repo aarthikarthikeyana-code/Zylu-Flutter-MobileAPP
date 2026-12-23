@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
+import '../widgets/zylu_animations.dart';
 import '../widgets/zylu_logo.dart';
 
 /// Admin Profile & Zylu Workspace Info tab.
@@ -19,7 +20,9 @@ class ProfileScreen extends StatelessWidget {
         children: [
           const Center(child: ZyluLogo(scale: 0.85)),
           const SizedBox(height: 24),
-          Container(
+          ZyluEntrance(
+            delayMs: 60,
+            child: Container(
             padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
               color: ZyluColors.surfaceCard,
@@ -68,40 +71,55 @@ class ProfileScreen extends StatelessWidget {
               ],
             ),
           ),
+          ),
           const SizedBox(height: 18),
-          const _ProfileTile(
-            icon: Icons.verified_rounded,
-            title: 'Tenure Rule',
-            subtitle: 'Active employees > 5 years highlighted in #16A34A',
+          const ZyluEntrance(
+            delayMs: 120,
+            child: _ProfileTile(
+              icon: Icons.verified_rounded,
+              title: 'Tenure Rule',
+              subtitle: 'Active employees > 5 years highlighted in #16A34A',
+            ),
           ),
           const SizedBox(height: 10),
-          const _ProfileTile(
-            icon: Icons.business_center_rounded,
-            title: 'Organization',
-            subtitle: 'Zylu Technologies Pvt. Ltd.',
+          const ZyluEntrance(
+            delayMs: 170,
+            child: _ProfileTile(
+              icon: Icons.business_center_rounded,
+              title: 'Organization',
+              subtitle: 'Zylu Technologies Pvt. Ltd.',
+            ),
           ),
           const SizedBox(height: 10),
-          const _ProfileTile(
-            icon: Icons.phone_android_rounded,
-            title: 'Application Version',
-            subtitle: 'Zylu Employee Management v1.0.0',
+          const ZyluEntrance(
+            delayMs: 220,
+            child: _ProfileTile(
+              icon: Icons.phone_android_rounded,
+              title: 'Application Version',
+              subtitle: 'Zylu Employee Management v1.0.0',
+            ),
           ),
           if (onLogout != null) ...[
             const SizedBox(height: 24),
-            OutlinedButton.icon(
-              onPressed: onLogout,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: ZyluColors.primaryRed,
-                side: const BorderSide(color: ZyluColors.primaryRed),
-                padding: const EdgeInsets.symmetric(vertical: 14),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+            ZyluEntrance(
+              delayMs: 260,
+              child: ZyluScaleTap(
+                child: OutlinedButton.icon(
+                  onPressed: onLogout,
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: ZyluColors.primaryRed,
+                    side: const BorderSide(color: ZyluColors.primaryRed),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                  ),
+                  icon: const Icon(Icons.logout_rounded, size: 19),
+                  label: const Text(
+                    'Logout',
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+                  ),
                 ),
-              ),
-              icon: const Icon(Icons.logout_rounded, size: 19),
-              label: const Text(
-                'Logout',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
               ),
             ),
           ],

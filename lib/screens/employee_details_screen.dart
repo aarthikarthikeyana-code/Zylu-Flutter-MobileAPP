@@ -4,6 +4,7 @@ import '../models/employee.dart';
 import '../services/employee_api_service.dart';
 import '../state/employee_store.dart';
 import '../widgets/employee_avatar.dart';
+import '../widgets/zylu_animations.dart';
 import 'add_employee_screen.dart';
 
 /// Screen 4: Structured Employee Profile & Employment Details with Edit/Delete actions.
@@ -112,8 +113,8 @@ class EmployeeDetailsScreen extends StatelessWidget {
                   } else if (value == 'edit') {
                     Navigator.push(
                       context,
-                      MaterialPageRoute<void>(
-                        builder: (_) => AddEmployeeScreen(
+                      ZyluRoute.slideFade<void>(
+                        AddEmployeeScreen(
                           store: store,
                           existingEmployee: employee,
                         ),
@@ -155,11 +156,14 @@ class EmployeeDetailsScreen extends StatelessWidget {
                               painter: _ProfileBlobPainter(),
                             ),
                           ),
-                          EmployeeAvatar(
-                            initials: employee.initials,
-                            variant: employee.avatarVariant,
-                            radius: 52,
-                            highlightEligible: eligible,
+                          Hero(
+                            tag: 'employee-avatar-${employee.id}',
+                            child: EmployeeAvatar(
+                              initials: employee.initials,
+                              variant: employee.avatarVariant,
+                              radius: 52,
+                              highlightEligible: eligible,
+                            ),
                           ),
                         ],
                       ),
@@ -189,11 +193,16 @@ class EmployeeDetailsScreen extends StatelessWidget {
 
                     // Status Pill (Green exclusively for Active + > 5 years)
                     Center(
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 16,
-                          vertical: 7,
-                        ),
+                      child: AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 240),
+                        child: Container(
+                          key: ValueKey<String>(
+                            '${employee.isActive}-$eligible',
+                          ),
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 7,
+                          ),
                         decoration: BoxDecoration(
                           color: eligible
                               ? ZyluColors.eligibleGreen
@@ -231,6 +240,7 @@ class EmployeeDetailsScreen extends StatelessWidget {
                             ),
                           ],
                         ),
+                      ),
                       ),
                     ),
 
@@ -370,8 +380,8 @@ class EmployeeDetailsScreen extends StatelessWidget {
                           onPressed: () {
                             Navigator.push(
                               context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => AddEmployeeScreen(
+                              ZyluRoute.slideFade<void>(
+                                AddEmployeeScreen(
                                   store: store,
                                   existingEmployee: employee,
                                 ),

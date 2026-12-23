@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/employee.dart';
 import '../state/employee_store.dart';
+import '../widgets/zylu_animations.dart';
 import '../widgets/zylu_bottom_nav.dart';
 import 'add_employee_screen.dart';
 import 'dashboard_screen.dart';
@@ -35,8 +36,8 @@ class _MainShellState extends State<MainShell> {
   void _openEmployeeDetails(Employee employee) {
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => EmployeeDetailsScreen(
+      ZyluRoute.slideFade<void>(
+        EmployeeDetailsScreen(
           employeeId: employee.dbId?.toString() ?? employee.id,
           store: widget.store,
         ),
@@ -47,9 +48,7 @@ class _MainShellState extends State<MainShell> {
   void _openAddEmployee() {
     Navigator.push(
       context,
-      MaterialPageRoute<void>(
-        builder: (_) => AddEmployeeScreen(store: widget.store),
-      ),
+      ZyluRoute.slideFade<void>(AddEmployeeScreen(store: widget.store)),
     );
   }
 
