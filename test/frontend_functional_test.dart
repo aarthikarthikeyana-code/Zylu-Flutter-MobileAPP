@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zylu_employee_management/core/theme/zylu_theme.dart';
 import 'package:zylu_employee_management/core/utils/country_phone.dart';
 import 'package:zylu_employee_management/models/employee.dart';
@@ -167,6 +168,10 @@ EmployeeStore _createMockStore() {
 }
 
 void main() {
+  setUp(() {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+  });
+
   testWidgets('Login Screen validates credentials and signs in manually',
       (tester) async {
     var loggedIn = false;

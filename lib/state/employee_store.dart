@@ -1,4 +1,6 @@
+import 'dart:convert';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../core/config/api_config.dart';
 import '../models/employee.dart';
 import '../services/employee_api_service.dart';
@@ -11,9 +13,12 @@ class EmployeeStore extends ChangeNotifier {
     EmployeeApiService? apiService,
   }) : _apiService = apiService ?? EmployeeApiService();
 
+  static const String _offlineStorageKey = 'zylu_offline_employees_v1';
+
   final EmployeeApiService _apiService;
   final List<Employee> _employees = <Employee>[];
   final List<Employee> _offlineDb = List<Employee>.from(_fallbackEmployees);
+  bool _offlineDbLoaded = false;
 
   DashboardStats _stats = const DashboardStats(
     totalEmployees: 0,
@@ -81,6 +86,7 @@ class EmployeeStore extends ChangeNotifier {
             password == 'zylu@2026') {
           _adminName = 'Zylu HR Admin';
           _adminEmail = 'admin@zylu.com';
+          await _loadOfflineDb();
           _syncFromOfflineFallback();
           notifyListeners();
           return;
@@ -105,6 +111,7 @@ class EmployeeStore extends ChangeNotifier {
   }
 
   Future<void> initialize() async {
+    await _loadOfflineDb();
     if (ApiConfig.isStandaloneDemo) {
       _syncFromOfflineFallback();
       notifyListeners();
@@ -114,6 +121,7 @@ class EmployeeStore extends ChangeNotifier {
   }
 
   Future<void> refreshAll() async {
+    await _loadOfflineDb();
     _isLoading = true;
     _errorMessage = null;
     notifyListeners();
@@ -273,7 +281,7 @@ class EmployeeStore extends ChangeNotifier {
 
   Future<void> deleteEmployee(Employee employee) async {
     if (_isOfflineMode) {
-      _deleteOfflineEmployee(employee);
+      await _deleteOfflineEmployee(employee);
       return;
     }
     final targetId = employee.dbId;
@@ -285,7 +293,7 @@ class EmployeeStore extends ChangeNotifier {
       await refreshAll();
     } on ApiException catch (e) {
       if (_isConnectionFailure(e)) {
-        _deleteOfflineEmployee(employee);
+        await _deleteOfflineEmployee(employee);
         return;
       }
       rethrow;
@@ -370,7 +378,50 @@ class EmployeeStore extends ChangeNotifier {
     _lastPage = 1;
   }
 
-  Employee _addOfflineEmployee(Employee employee) {
+  Future<void> _loadOfflineDb() async {
+    if (_offlineDbLoaded) return;
+    _offlineDbLoaded = true;
+    try {
+      final prefs = await SharedPreferences.getInstance()
+          .timeout(const Duration(seconds: 2));
+      final raw = prefs.getString(_offlineStorageKey);
+      if (raw == null || raw.isEmpty) return;
+      final decoded = jsonDecode(raw);
+      if (decoded is! List) return;
+      final restored = decoded
+          .whereType<Map<String, dynamic>>()
+          .map(Employee.fromJson)
+          .toList();
+      if (restored.isNotEmpty) {
+        _offlineDb
+          ..clear()
+          ..addAll(restored);
+      }
+    } catch (_) {
+      // Keep default seeded employees if local preferences cannot be read.
+    }
+  }
+
+  Future<void> _saveOfflineDb() async {
+    try {
+      final prefs = await SharedPreferences.getInstance()
+          .timeout(const Duration(seconds: 2));
+      final payload = _offlineDb
+          .map(
+            (emp) => <String, dynamic>{
+              ...emp.toJson(),
+              if (emp.dbId != null) 'id': emp.dbId,
+              'location': emp.location,
+            },
+          )
+          .toList();
+      await prefs.setString(_offlineStorageKey, jsonEncode(payload));
+    } catch (_) {
+      // Ignore persistence errors in unsupported/test environments.
+    }
+  }
+
+  Future<Employee> _addOfflineEmployee(Employee employee) async {
     final duplicateCode = _offlineDb.any(
       (e) => e.id.toLowerCase() == employee.id.toLowerCase(),
     );
@@ -391,10 +442,11 @@ class EmployeeStore extends ChangeNotifier {
     _offlineDb.insert(0, created);
     _syncFromOfflineFallback();
     notifyListeners();
+    await _saveOfflineDb();
     return created;
   }
 
-  Employee _updateOfflineEmployee(Employee updated) {
+  Future<Employee> _updateOfflineEmployee(Employee updated) async {
     final idx = _offlineDb.indexWhere(
       (e) =>
           (updated.dbId != null && e.dbId == updated.dbId) ||
@@ -405,10 +457,11 @@ class EmployeeStore extends ChangeNotifier {
     }
     _syncFromOfflineFallback();
     notifyListeners();
+    await _saveOfflineDb();
     return updated;
   }
 
-  void _deleteOfflineEmployee(Employee employee) {
+  Future<void> _deleteOfflineEmployee(Employee employee) async {
     _offlineDb.removeWhere(
       (e) =>
           (employee.dbId != null && e.dbId == employee.dbId) ||
@@ -416,6 +469,7 @@ class EmployeeStore extends ChangeNotifier {
     );
     _syncFromOfflineFallback();
     notifyListeners();
+    await _saveOfflineDb();
   }
 
   static final List<Employee> _fallbackEmployees = <Employee>[

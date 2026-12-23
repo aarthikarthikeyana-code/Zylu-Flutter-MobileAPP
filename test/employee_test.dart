@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:zylu_employee_management/models/employee.dart';
 import 'package:zylu_employee_management/services/employee_api_service.dart';
 import 'package:zylu_employee_management/state/employee_store.dart';
@@ -297,6 +298,53 @@ void main() {
           ),
         ),
       );
+    });
+
+    test('Persists added and updated employees across app restarts in offline mode',
+        () async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+
+      final failingClient = MockClient(
+        (_) async => throw http.ClientException('Network unreachable'),
+      );
+
+      // Session 1: Add an employee in offline mode
+      final store1 = EmployeeStore(
+        apiService: EmployeeApiService(
+          client: failingClient,
+          baseUrl: 'http://192.168.1.7:8000/api',
+        ),
+      );
+      await store1.initialize();
+      final initialCount = store1.totalCount;
+
+      await store1.addEmployee(
+        Employee(
+          id: 'EMP099',
+          name: 'Persistent User',
+          email: 'persist@zylu.com',
+          phone: '+91 9876501234',
+          designation: 'QA Lead',
+          department: 'Quality',
+          joiningDate: DateTime(2018, 1, 1),
+          isActive: true,
+        ),
+      );
+      expect(store1.totalCount, initialCount + 1);
+
+      // Session 2: Brand new EmployeeStore simulating complete app close & reopen
+      final store2 = EmployeeStore(
+        apiService: EmployeeApiService(
+          client: failingClient,
+          baseUrl: 'http://192.168.1.7:8000/api',
+        ),
+      );
+      await store2.initialize();
+
+      expect(store2.totalCount, initialCount + 1);
+      final restored = store2.findById('EMP099');
+      expect(restored, isNotNull);
+      expect(restored!.name, 'Persistent User');
     });
   });
 }
