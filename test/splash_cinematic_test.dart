@@ -49,9 +49,10 @@ void main() {
         ),
       );
 
-      await tester.pump(const Duration(milliseconds: 1800));
+      await tester.pump(const Duration(milliseconds: 2800));
       expect(tester.takeException(), isNull);
-      expect(find.text('Employee\nManagement'), findsOneWidget);
+      expect(find.text('Employee'), findsOneWidget);
+      expect(find.text('Management'), findsOneWidget);
       expect(find.text('Smart People. Stronger Team.'), findsOneWidget);
     }
   });
@@ -85,20 +86,20 @@ void main() {
     const outDir =
         r'C:\Users\Admin\.gemini\antigravity\brain\738990a4-4362-4b42-b34c-bc00cb5dff8c\scratch';
 
-    // Beginning (~18%)
-    await tester.pump(const Duration(milliseconds: 650));
+    // Beginning (~18% of 5800ms)
+    await tester.pump(const Duration(milliseconds: 1050));
     await tester.runAsync(
       () => _saveBoundaryPng(tester, boundaryKey, '$outDir\\splash_begin.png'),
     );
 
-    // Middle (~50%)
-    await tester.pump(const Duration(milliseconds: 1150));
+    // Middle (~54% of 5800ms)
+    await tester.pump(const Duration(milliseconds: 2100));
     await tester.runAsync(
       () => _saveBoundaryPng(tester, boundaryKey, '$outDir\\splash_middle.png'),
     );
 
-    // End (~94%)
-    await tester.pump(const Duration(milliseconds: 1600));
+    // End (~93% of 5800ms)
+    await tester.pump(const Duration(milliseconds: 2250));
     await tester.runAsync(
       () => _saveBoundaryPng(tester, boundaryKey, '$outDir\\splash_end.png'),
     );

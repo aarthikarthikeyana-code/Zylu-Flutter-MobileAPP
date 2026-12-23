@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
+import '../widgets/zylu_3d_widgets.dart';
 import '../widgets/zylu_animations.dart';
 import '../widgets/zylu_logo.dart';
 
@@ -54,8 +55,10 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      child: ListView(
+    return ZyluBackdrop(
+      blushHeight: 230,
+      child: SafeArea(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         children: [
           Row(
@@ -77,22 +80,13 @@ class ProfileScreen extends StatelessWidget {
           const SizedBox(height: 24),
           ZyluEntrance(
             delayMs: 60,
-            child: Container(
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              color: ZyluColors.surfaceCard,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: ZyluColors.borderLight),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 14,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            child: Column(
-              children: [
+            child: Zylu3DCard(
+              enableTilt: false,
+              borderRadius: 22,
+              padding: const EdgeInsets.all(20),
+              boxShadow: ZyluShadows.elevated,
+              child: Column(
+                children: [
                 Container(
                   width: 72,
                   height: 72,
@@ -180,6 +174,7 @@ class ProfileScreen extends StatelessWidget {
           ],
         ],
       ),
+    ),
     );
   }
 }
@@ -197,19 +192,18 @@ class _ProfileTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    return Zylu3DCard(
+      enableTilt: false,
+      borderRadius: 16,
       padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(
-        color: ZyluColors.surfaceLight,
-        borderRadius: BorderRadius.circular(16),
-      ),
+      boxShadow: ZyluShadows.card,
       child: Row(
         children: [
           Container(
             width: 40,
             height: 40,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: ZyluColors.primaryRedTint,
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(icon, color: ZyluColors.primaryRed, size: 20),

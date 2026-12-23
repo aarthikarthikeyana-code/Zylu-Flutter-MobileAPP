@@ -261,7 +261,11 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Zylu HR Admin'), findsOneWidget);
-    await tester.ensureVisible(find.text('Logout'));
+    await tester.scrollUntilVisible(
+      find.text('Logout'),
+      200,
+      scrollable: find.byType(Scrollable).last,
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Logout'));
     await tester.pumpAndSettle();
@@ -462,10 +466,11 @@ void main() {
       ),
     );
 
-    expect(find.text('Employee\nManagement'), findsOneWidget);
+    expect(find.text('Employee'), findsOneWidget);
+    expect(find.text('Management'), findsOneWidget);
     expect(find.text('Smart People. Stronger Team.'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 3700));
+    await tester.pump(const Duration(milliseconds: 5900));
     expect(finishCount, 1);
 
     // Extra tap after completion must not trigger duplicate navigation

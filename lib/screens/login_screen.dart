@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
 import '../services/employee_api_service.dart';
+import '../widgets/zylu_3d_widgets.dart';
+import '../widgets/zylu_animations.dart';
 import '../widgets/zylu_logo.dart';
 
 /// Zylu HR Admin Login Screen with demo credentials for HR evaluation.
@@ -70,15 +72,24 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: ZyluColors.background,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(24, 24, 24, 24),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
+      body: ZyluBackdrop(
+        blushHeight: 290,
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(22, 24, 22, 24),
+              child: ZyluEntrance(
+                delayMs: 40,
+                child: Zylu3DCard(
+                  enableTilt: false,
+                  borderRadius: 24,
+                  padding: const EdgeInsets.fromLTRB(20, 26, 20, 24),
+                  boxShadow: ZyluShadows.elevated,
+                  child: Form(
+                    key: _formKey,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                   const Center(child: ZyluLogo(scale: 0.95)),
                   const SizedBox(height: 28),
                   const Text(
@@ -213,6 +224,9 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
             ),
           ),
+        ),
+      ),
+    ),
         ),
       ),
     );

@@ -4,7 +4,7 @@ import '../core/theme/zylu_theme.dart';
 import '../models/employee.dart';
 import '../state/employee_store.dart';
 import '../widgets/employee_avatar.dart';
-import '../widgets/zylu_animations.dart';
+import '../widgets/zylu_3d_widgets.dart';
 
 /// Screen 3: Employee Directory with search, status chips, and green >5yr active highlight.
 class EmployeeDirectoryScreen extends StatefulWidget {
@@ -132,8 +132,10 @@ class _EmployeeDirectoryScreenState extends State<EmployeeDirectoryScreen> {
     final employees = widget.store.filteredEmployees;
     final activeFilter = widget.store.activeFilter;
 
-    return SafeArea(
-      child: Column(
+    return ZyluBackdrop(
+      blushHeight: 200,
+      child: SafeArea(
+        child: Column(
         children: [
           // Top Header
           Padding(
@@ -180,25 +182,32 @@ class _EmployeeDirectoryScreenState extends State<EmployeeDirectoryScreen> {
           // Search Input
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: TextField(
-              controller: _searchController,
-              onChanged: _onSearchChanged,
-              decoration: InputDecoration(
-                hintText: 'Search by name or ID...',
-                prefixIcon: const Icon(
-                  Icons.search_rounded,
-                  color: ZyluColors.textSecondary,
+            child: Container(
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: ZyluShadows.card,
+              ),
+              child: TextField(
+                controller: _searchController,
+                onChanged: _onSearchChanged,
+                decoration: InputDecoration(
+                  fillColor: Colors.white,
+                  hintText: 'Search by name or ID...',
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: ZyluColors.textSecondary,
+                  ),
+                  suffixIcon: _searchController.text.isNotEmpty
+                      ? IconButton(
+                          icon: const Icon(Icons.close_rounded, size: 18),
+                          onPressed: () {
+                            _searchController.clear();
+                            widget.store.setSearchQuery('');
+                            setState(() {});
+                          },
+                        )
+                      : null,
                 ),
-                suffixIcon: _searchController.text.isNotEmpty
-                    ? IconButton(
-                        icon: const Icon(Icons.close_rounded, size: 18),
-                        onPressed: () {
-                          _searchController.clear();
-                          widget.store.setSearchQuery('');
-                          setState(() {});
-                        },
-                      )
-                    : null,
               ),
             ),
           ),
@@ -381,6 +390,7 @@ class _EmployeeDirectoryScreenState extends State<EmployeeDirectoryScreen> {
           ),
         ],
       ),
+    ),
     );
   }
 }
@@ -463,61 +473,44 @@ class _EmployeeDirectoryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final eligible = employee.isEligibleForGreenHighlight();
 
-    return ZyluScaleTap(
-      child: Material(
-        color: eligible
-            ? ZyluColors.eligibleGreenSurface
-            : ZyluColors.surfaceCard,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 220),
-            padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(
-                color: eligible
-                    ? ZyluColors.eligibleGreenBorder
-                    : ZyluColors.borderLight,
-                width: eligible ? 1.4 : 1,
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.035),
-                  blurRadius: 12,
-                  offset: const Offset(0, 4),
+    return Zylu3DCard(
+      onTap: onTap,
+      borderRadius: 20,
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      backgroundColor: eligible
+          ? ZyluColors.eligibleGreenSurface
+          : ZyluColors.surfaceCard,
+      borderColor: eligible
+          ? ZyluColors.eligibleGreenBorder
+          : ZyluColors.borderLight,
+      boxShadow: eligible ? ZyluShadows.greenGlow : ZyluShadows.card,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Row(
+            children: [
+              Hero(
+                tag: 'employee-avatar-${employee.id}',
+                child: EmployeeAvatar(
+                  initials: employee.initials,
+                  variant: employee.avatarVariant,
+                  radius: 26,
+                  highlightEligible: eligible,
                 ),
-              ],
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Row(
+              ),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Hero(
-                      tag: 'employee-avatar-${employee.id}',
-                      child: EmployeeAvatar(
-                        initials: employee.initials,
-                        variant: employee.avatarVariant,
-                        radius: 26,
-                        highlightEligible: eligible,
+                    Text(
+                      employee.name,
+                      style: const TextStyle(
+                        color: ZyluColors.textPrimary,
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  const SizedBox(width: 14),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          employee.name,
-                          style: const TextStyle(
-                            color: ZyluColors.textPrimary,
-                            fontSize: 15.5,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
                         const SizedBox(height: 3),
                         Text(
                           '${employee.id} • ${employee.designation}',
@@ -568,10 +561,7 @@ class _EmployeeDirectoryCard extends StatelessWidget {
               ],
             ],
           ),
-        ),
-      ),
-      ),
-    );
+        );
   }
 }
 

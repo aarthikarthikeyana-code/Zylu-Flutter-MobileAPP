@@ -10,6 +10,8 @@ class ZyluColors {
   static const Color primaryRedTint = Color(0xFFFFF1F2);
 
   static const Color background = Color(0xFFFFFFFF);
+  static const Color blushTop = Color(0xFFFFE5E9);
+  static const Color blushMid = Color(0xFFFFF4F6);
   static const Color surfaceLight = Color(0xFFF5F6F8);
   static const Color surfaceCard = Color(0xFFFFFFFF);
   static const Color borderLight = Color(0xFFE5E7EB);
@@ -22,6 +24,53 @@ class ZyluColors {
   static const Color eligibleGreen = Color(0xFF16A34A);
   static const Color eligibleGreenSurface = Color(0xFFE6F9ED);
   static const Color eligibleGreenBorder = Color(0xFFA7F3D0);
+}
+
+/// Layered 3D shadow presets for Zylu cards and interactive surfaces.
+class ZyluShadows {
+  ZyluShadows._();
+
+  static List<BoxShadow> get card => [
+        BoxShadow(
+          color: ZyluColors.textPrimary.withValues(alpha: 0.055),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+        BoxShadow(
+          color: ZyluColors.primaryRed.withValues(alpha: 0.03),
+          blurRadius: 8,
+          offset: const Offset(0, 2),
+        ),
+      ];
+
+  static List<BoxShadow> get elevated => [
+        BoxShadow(
+          color: ZyluColors.textPrimary.withValues(alpha: 0.09),
+          blurRadius: 26,
+          offset: const Offset(0, 12),
+        ),
+        BoxShadow(
+          color: ZyluColors.primaryRed.withValues(alpha: 0.06),
+          blurRadius: 14,
+          offset: const Offset(0, 4),
+        ),
+      ];
+
+  static List<BoxShadow> get redGlow => [
+        BoxShadow(
+          color: ZyluColors.primaryRed.withValues(alpha: 0.34),
+          blurRadius: 18,
+          offset: const Offset(0, 8),
+        ),
+      ];
+
+  static List<BoxShadow> get greenGlow => [
+        BoxShadow(
+          color: ZyluColors.eligibleGreen.withValues(alpha: 0.16),
+          blurRadius: 20,
+          offset: const Offset(0, 8),
+        ),
+      ];
 }
 
 class ZyluTheme {

@@ -1,3 +1,4 @@
+import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
 
@@ -16,21 +17,27 @@ class ZyluBottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        color: ZyluColors.background,
-        border: const Border(
-          top: BorderSide(color: ZyluColors.borderLight, width: 1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 16,
-            offset: const Offset(0, -4),
+    return ClipRect(
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+        child: Container(
+          decoration: BoxDecoration(
+            color: ZyluColors.background.withValues(alpha: 0.90),
+            border: Border(
+              top: BorderSide(
+                color: ZyluColors.borderLight.withValues(alpha: 0.85),
+                width: 1,
+              ),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: ZyluColors.textPrimary.withValues(alpha: 0.06),
+                blurRadius: 20,
+                offset: const Offset(0, -6),
+              ),
+            ],
           ),
-        ],
-      ),
-      child: SafeArea(
+          child: SafeArea(
         top: false,
         child: SizedBox(
           height: 66,
@@ -104,6 +111,8 @@ class ZyluBottomNav extends StatelessWidget {
           ),
         ),
       ),
+    ),
+    ),
     );
   }
 }

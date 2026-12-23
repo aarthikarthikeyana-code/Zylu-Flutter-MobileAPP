@@ -61,9 +61,16 @@ class EmployeeAvatar extends StatelessWidget {
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.08),
-            blurRadius: radius * 0.35,
-            offset: Offset(0, radius * 0.14),
+            color: highlightEligible
+                ? ZyluColors.eligibleGreen.withValues(alpha: 0.24)
+                : Colors.black.withValues(alpha: 0.12),
+            blurRadius: radius * 0.45,
+            offset: Offset(0, radius * 0.18),
+          ),
+          BoxShadow(
+            color: Colors.white.withValues(alpha: 0.8),
+            blurRadius: 2,
+            offset: const Offset(0, -1),
           ),
         ],
       ),

@@ -4,6 +4,7 @@ import '../models/employee.dart';
 import '../services/employee_api_service.dart';
 import '../state/employee_store.dart';
 import '../widgets/employee_avatar.dart';
+import '../widgets/zylu_3d_widgets.dart';
 import '../widgets/zylu_animations.dart';
 import 'add_employee_screen.dart';
 
@@ -139,8 +140,10 @@ class EmployeeDetailsScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: Column(
-            children: [
+          body: ZyluBackdrop(
+            blushHeight: 230,
+            child: Column(
+              children: [
               Expanded(
                 child: ListView(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
@@ -256,14 +259,27 @@ class EmployeeDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _InfoRow(
-                      icon: Icons.email_rounded,
-                      value: employee.email,
-                    ),
-                    const SizedBox(height: 10),
-                    _InfoRow(
-                      icon: Icons.phone_rounded,
-                      value: employee.phone,
+                    ZyluEntrance(
+                      delayMs: 50,
+                      child: Zylu3DCard(
+                        enableTilt: false,
+                        borderRadius: 18,
+                        padding: const EdgeInsets.all(14),
+                        boxShadow: ZyluShadows.card,
+                        child: Column(
+                          children: [
+                            _InfoRow(
+                              icon: Icons.email_rounded,
+                              value: employee.email,
+                            ),
+                            const SizedBox(height: 10),
+                            _InfoRow(
+                              icon: Icons.phone_rounded,
+                              value: employee.phone,
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
 
                     const SizedBox(height: 22),
@@ -278,83 +294,98 @@ class EmployeeDetailsScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 10),
-                    _DetailItemRow(
-                      icon: Icons.work_rounded,
-                      label: 'Designation',
-                      value: employee.designation,
-                    ),
-                    _DetailItemRow(
-                      icon: Icons.business_rounded,
-                      label: 'Department',
-                      value: employee.department,
-                    ),
-                    _DetailItemRow(
-                      icon: Icons.calendar_today_rounded,
-                      label: 'Joining Date',
-                      value: employee.formattedJoiningDate,
-                    ),
-                    _DetailItemRow(
-                      icon: Icons.schedule_rounded,
-                      label: 'Experience',
-                      value: employee.experienceDisplay,
-                    ),
-                    _DetailItemRow(
-                      icon: Icons.verified_user_rounded,
-                      label: 'Status',
-                      value: employee.isActive ? 'Active' : 'Inactive',
+                    ZyluEntrance(
+                      delayMs: 110,
+                      child: Zylu3DCard(
+                        enableTilt: false,
+                        borderRadius: 18,
+                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 6),
+                        boxShadow: ZyluShadows.card,
+                        child: Column(
+                          children: [
+                            _DetailItemRow(
+                              icon: Icons.work_rounded,
+                              label: 'Designation',
+                              value: employee.designation,
+                            ),
+                            _DetailItemRow(
+                              icon: Icons.business_rounded,
+                              label: 'Department',
+                              value: employee.department,
+                            ),
+                            _DetailItemRow(
+                              icon: Icons.calendar_today_rounded,
+                              label: 'Joining Date',
+                              value: employee.formattedJoiningDate,
+                            ),
+                            _DetailItemRow(
+                              icon: Icons.schedule_rounded,
+                              label: 'Experience',
+                              value: employee.experienceDisplay,
+                            ),
+                            _DetailItemRow(
+                              icon: Icons.verified_user_rounded,
+                              label: 'Status',
+                              value: employee.isActive ? 'Active' : 'Inactive',
+                            ),
+                          ],
+                        ),
+                      ),
                     ),
 
                     if (eligible) ...[
                       const SizedBox(height: 16),
-                      Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(
-                          color: ZyluColors.eligibleGreenSurface,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: ZyluColors.eligibleGreenBorder,
+                      ZyluEntrance(
+                        delayMs: 160,
+                        child: Zylu3DCard(
+                          enableTilt: false,
+                          borderRadius: 18,
+                          padding: const EdgeInsets.all(14),
+                          backgroundColor: ZyluColors.eligibleGreenSurface,
+                          borderColor: ZyluColors.eligibleGreenBorder,
+                          boxShadow: ZyluShadows.greenGlow,
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                  boxShadow: ZyluShadows.card,
+                                ),
+                                child: const Icon(
+                                  Icons.emoji_events_rounded,
+                                  color: Color(0xFFD97706),
+                                  size: 24,
+                                ),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Eligible for Green Highlight',
+                                      style: TextStyle(
+                                        color: ZyluColors.textPrimary,
+                                        fontSize: 14,
+                                        fontWeight: FontWeight.w800,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Active employee with > 5 years',
+                                      style: TextStyle(
+                                        color: ZyluColors.textSecondary,
+                                        fontSize: 12.5,
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ),
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 40,
-                              height: 40,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: const Icon(
-                                Icons.emoji_events_rounded,
-                                color: Color(0xFFD97706),
-                                size: 24,
-                              ),
-                            ),
-                            const SizedBox(width: 12),
-                            const Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    'Eligible for Green Highlight',
-                                    style: TextStyle(
-                                      color: ZyluColors.textPrimary,
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w800,
-                                    ),
-                                  ),
-                                  SizedBox(height: 2),
-                                  Text(
-                                    'Active employee with > 5 years',
-                                    style: TextStyle(
-                                      color: ZyluColors.textSecondary,
-                                      fontSize: 12.5,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
                         ),
                       ),
                     ],
@@ -420,6 +451,7 @@ class EmployeeDetailsScreen extends StatelessWidget {
                 ),
               ),
             ],
+          ),
           ),
         );
       },

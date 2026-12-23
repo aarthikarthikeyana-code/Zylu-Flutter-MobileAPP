@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../core/theme/zylu_theme.dart';
 import '../state/employee_store.dart';
+import '../widgets/zylu_3d_widgets.dart';
 import '../widgets/zylu_animations.dart';
 
 /// Workforce analytics & eligibility breakdown tab.
@@ -23,10 +24,14 @@ class ReportsScreen extends StatelessWidget {
     final eligible = store.eligibleCount;
     final activeRatio = total == 0 ? 0.0 : active / total;
 
+    final eligibleRatio = total == 0 ? 0.0 : eligible / total;
+
     final Map<String, int> deptCounts = store.departmentCounts;
 
-    return SafeArea(
-      child: ListView(
+    return ZyluBackdrop(
+      blushHeight: 220,
+      child: SafeArea(
+        child: ListView(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
           Row(
@@ -63,68 +68,76 @@ class ReportsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 20),
 
-          // Active Ratio Card
+          // Active & Eligible Progress Rings Card
           ZyluEntrance(
             delayMs: 60,
-            child: Container(
+            child: Zylu3DCard(
+              enableTilt: false,
+              borderRadius: 22,
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: ZyluColors.surfaceCard,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: ZyluColors.borderLight),
-              ),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween<double>(begin: 0, end: activeRatio),
-                duration: const Duration(milliseconds: 650),
-                curve: Curves.easeOutCubic,
-                builder: (context, animatedRatio, _) {
-                  return Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          const Text(
-                            'Active Workforce Rate',
-                            style: TextStyle(
-                              fontWeight: FontWeight.w700,
-                              fontSize: 15,
-                              color: ZyluColors.textPrimary,
-                            ),
-                          ),
-                          Text(
-                            '${(animatedRatio * 100).round()}%',
-                            style: const TextStyle(
-                              fontWeight: FontWeight.w800,
-                              fontSize: 18,
-                              color: ZyluColors.primaryRed,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(999),
-                        child: LinearProgressIndicator(
-                          value: animatedRatio,
-                          minHeight: 10,
-                          backgroundColor: ZyluColors.surfaceLight,
-                          valueColor: const AlwaysStoppedAnimation<Color>(
-                            ZyluColors.primaryRed,
+              boxShadow: ZyluShadows.elevated,
+              child: Row(
+                children: [
+                  ZyluProgressRing(
+                    progress: activeRatio,
+                    color: ZyluColors.primaryRed,
+                    size: 86,
+                    strokeWidth: 9,
+                    centerText: '${(activeRatio * 100).round()}%',
+                  ),
+                  const SizedBox(width: 18),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Active Workforce Rate',
+                          style: TextStyle(
+                            fontWeight: FontWeight.w800,
+                            fontSize: 16,
+                            color: ZyluColors.textPrimary,
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 10),
-                      Text(
-                        '$active of $total employees currently active',
-                        style: const TextStyle(
-                          color: ZyluColors.textSecondary,
-                          fontSize: 12.5,
+                        const SizedBox(height: 4),
+                        Text(
+                          '$active of $total employees currently active',
+                          style: const TextStyle(
+                            color: ZyluColors.textSecondary,
+                            fontSize: 12.5,
+                          ),
                         ),
-                      ),
-                    ],
-                  );
-                },
+                        const SizedBox(height: 10),
+                        Row(
+                          children: [
+                            ZyluProgressRing(
+                              progress: eligibleRatio,
+                              color: ZyluColors.eligibleGreen,
+                              size: 36,
+                              strokeWidth: 4.5,
+                              centerText: '${(eligibleRatio * 100).round()}%',
+                              centerStyle: const TextStyle(
+                                color: ZyluColors.eligibleGreen,
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(width: 10),
+                            const Expanded(
+                              child: Text(
+                                '5+ Yrs Eligible Share',
+                                style: TextStyle(
+                                  color: ZyluColors.textPrimary,
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -134,25 +147,22 @@ class ReportsScreen extends StatelessWidget {
           // Eligible Green Highlight Summary
           ZyluEntrance(
             delayMs: 140,
-            child: ZyluScaleTap(
-              child: InkWell(
-            onTap: onViewEligible,
-            borderRadius: BorderRadius.circular(18),
-            child: Container(
+            child: Zylu3DCard(
+              onTap: onViewEligible,
+              borderRadius: 20,
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(
-                color: ZyluColors.eligibleGreenSurface,
-                borderRadius: BorderRadius.circular(18),
-                border: Border.all(color: ZyluColors.eligibleGreenBorder),
-              ),
+              backgroundColor: ZyluColors.eligibleGreenSurface,
+              borderColor: ZyluColors.eligibleGreenBorder,
+              boxShadow: ZyluShadows.greenGlow,
               child: Row(
                 children: [
                   Container(
-                    width: 46,
-                    height: 46,
+                    width: 48,
+                    height: 48,
                     decoration: BoxDecoration(
                       color: ZyluColors.eligibleGreen,
                       borderRadius: BorderRadius.circular(14),
+                      boxShadow: ZyluShadows.greenGlow,
                     ),
                     child: const Icon(
                       Icons.workspace_premium_rounded,
@@ -192,8 +202,6 @@ class ReportsScreen extends StatelessWidget {
                 ],
               ),
             ),
-            ),
-            ),
           ),
 
           const SizedBox(height: 22),
@@ -217,49 +225,79 @@ class ReportsScreen extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 10),
-          ...deptCounts.entries.map(
-            (entry) => Container(
-              margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(
-                color: ZyluColors.surfaceLight,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    entry.key,
-                    style: const TextStyle(
-                      color: ZyluColors.textPrimary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
+          ...deptCounts.entries.map((entry) {
+            final deptRatio = total == 0 ? 0.0 : (entry.value / total);
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 10),
+              child: Zylu3DCard(
+                enableTilt: false,
+                borderRadius: 16,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 14,
+                ),
+                boxShadow: ZyluShadows.card,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          entry.key,
+                          style: const TextStyle(
+                            color: ZyluColors.textPrimary,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 14,
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: ZyluColors.primaryRedTint,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: Text(
+                            '${entry.value}',
+                            style: const TextStyle(
+                              color: ZyluColors.primaryRed,
+                              fontWeight: FontWeight.w800,
+                              fontSize: 13,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
+                    const SizedBox(height: 8),
+                    ClipRRect(
                       borderRadius: BorderRadius.circular(999),
-                      border: Border.all(color: ZyluColors.borderLight),
-                    ),
-                    child: Text(
-                      '${entry.value}',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w800,
-                        fontSize: 13,
+                      child: TweenAnimationBuilder<double>(
+                        tween: Tween<double>(begin: 0, end: deptRatio),
+                        duration: const Duration(milliseconds: 600),
+                        curve: Curves.easeOutCubic,
+                        builder: (context, v, _) {
+                          return LinearProgressIndicator(
+                            value: v,
+                            minHeight: 7,
+                            backgroundColor: ZyluColors.surfaceLight,
+                            valueColor: const AlwaysStoppedAnimation<Color>(
+                              ZyluColors.primaryRed,
+                            ),
+                          );
+                        },
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ),
+            );
+          }),
         ],
       ),
+    ),
     );
   }
 }

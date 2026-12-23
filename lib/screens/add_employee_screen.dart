@@ -5,6 +5,7 @@ import '../core/utils/country_phone.dart';
 import '../models/employee.dart';
 import '../services/employee_api_service.dart';
 import '../state/employee_store.dart';
+import '../widgets/zylu_3d_widgets.dart';
 
 /// Screen 5: Clean Add / Edit Employee form with Zylu styling & validation.
 class AddEmployeeScreen extends StatefulWidget {
@@ -367,7 +368,9 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
         ),
         title: Text(_isEditing ? 'Edit Employee' : 'Add Employee'),
       ),
-      body: Form(
+      body: ZyluBackdrop(
+        blushHeight: 220,
+        child: Form(
         key: _formKey,
         autovalidateMode: AutovalidateMode.onUserInteraction,
         child: Column(
@@ -419,6 +422,14 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
 
                   const SizedBox(height: 14),
 
+                  Zylu3DCard(
+                    enableTilt: false,
+                    borderRadius: 22,
+                    padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
+                    boxShadow: ZyluShadows.card,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
                   const _FieldLabel(label: 'Employee Code', requiredField: true),
                   const SizedBox(height: 6),
                   TextFormField(
@@ -667,6 +678,9 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
                       ),
                     ],
                   ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -730,6 +744,7 @@ class _AddEmployeeScreenState extends State<AddEmployeeScreen> {
             ),
           ],
         ),
+      ),
       ),
     );
   }

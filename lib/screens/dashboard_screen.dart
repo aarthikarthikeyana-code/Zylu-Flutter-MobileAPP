@@ -4,6 +4,7 @@ import '../core/theme/zylu_theme.dart';
 import '../models/employee.dart';
 import '../state/employee_store.dart';
 import '../widgets/employee_avatar.dart';
+import '../widgets/zylu_3d_widgets.dart';
 import '../widgets/zylu_animations.dart';
 
 /// Screen 2: Mobile Dashboard with Zylu workforce statistics and recent employees.
@@ -122,8 +123,10 @@ class DashboardScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final recent = store.recentEmployees;
 
-    return SafeArea(
-      child: RefreshIndicator(
+    return ZyluBackdrop(
+      blushHeight: 250,
+      child: SafeArea(
+        child: RefreshIndicator(
         color: ZyluColors.primaryRed,
         onRefresh: store.refreshAll,
         child: ListView(
@@ -136,39 +139,6 @@ class DashboardScreen extends StatelessWidget {
                   color: ZyluColors.primaryRed,
                   backgroundColor: ZyluColors.primaryRedSoft,
                   minHeight: 3,
-                ),
-              ),
-            if (store.isOfflineMode)
-              Container(
-                margin: const EdgeInsets.only(bottom: 10),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 8,
-                ),
-                decoration: BoxDecoration(
-                  color: ZyluColors.surfaceLight,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: ZyluColors.borderLight),
-                ),
-                child: const Row(
-                  children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      size: 16,
-                      color: ZyluColors.textSecondary,
-                    ),
-                    SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        'Demo Mode (Local In-Memory Data — Not Saved to MySQL)',
-                        style: TextStyle(
-                          color: ZyluColors.textSecondary,
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
                 ),
               ),
             if (store.errorMessage != null)
@@ -339,83 +309,84 @@ class DashboardScreen extends StatelessWidget {
           const SizedBox(height: 16),
 
           // 3D Office Building Hero Card
-          Container(
-            height: 146,
-            decoration: BoxDecoration(
-              color: ZyluColors.surfaceLight,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: ZyluColors.borderLight),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.05),
-                  blurRadius: 16,
-                  offset: const Offset(0, 6),
-                ),
-              ],
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                Image.asset(
-                  'assets/images/dashboard_building.jpg',
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => const Center(
-                    child: Icon(
-                      Icons.apartment_rounded,
-                      size: 64,
-                      color: ZyluColors.primaryRed,
-                    ),
-                  ),
-                ),
-                Positioned(
-                  left: 14,
-                  bottom: 12,
-                  child: Material(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(999),
-                    child: InkWell(
-                      onTap: () => _openOfficeLocation(context),
-                      borderRadius: BorderRadius.circular(999),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.06),
-                              blurRadius: 8,
-                            ),
-                          ],
-                        ),
-                        child: const Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.location_on_rounded,
-                              size: 13,
-                              color: ZyluColors.primaryRed,
-                            ),
-                            SizedBox(width: 4),
-                            Text(
-                              'Zylu HQ',
-                              style: TextStyle(
-                                color: ZyluColors.textPrimary,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ],
+          ZyluEntrance(
+            delayMs: 40,
+            child: Zylu3DCard(
+              enableTilt: false,
+              padding: EdgeInsets.zero,
+              borderRadius: 22,
+              boxShadow: ZyluShadows.elevated,
+              child: SizedBox(
+                height: 152,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.asset(
+                      'assets/images/dashboard_building.jpg',
+                      fit: BoxFit.cover,
+                      errorBuilder: (_, __, ___) => const Center(
+                        child: Icon(
+                          Icons.apartment_rounded,
+                          size: 64,
+                          color: ZyluColors.primaryRed,
                         ),
                       ),
                     ),
-                  ),
+                    Positioned.fill(
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: [
+                              Colors.transparent,
+                              Colors.black.withValues(alpha: 0.22),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 14,
+                      bottom: 12,
+                      child: Material(
+                        color: Colors.transparent,
+                        borderRadius: BorderRadius.circular(999),
+                        child: InkWell(
+                          onTap: () => _openOfficeLocation(context),
+                          borderRadius: BorderRadius.circular(999),
+                          child: const ZyluGlassSurface(
+                            borderRadius: 999,
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 6,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.location_on_rounded,
+                                  size: 14,
+                                  color: ZyluColors.primaryRed,
+                                ),
+                                SizedBox(width: 5),
+                                Text(
+                                  'Zylu HQ',
+                                  style: TextStyle(
+                                    color: ZyluColors.textPrimary,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
 
@@ -529,88 +500,72 @@ class DashboardScreen extends StatelessWidget {
               final eligible = emp.isEligibleForGreenHighlight();
               return Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: Material(
-                  color: ZyluColors.surfaceCard,
-                  borderRadius: BorderRadius.circular(16),
-                  child: InkWell(
-                    onTap: () => onOpenEmployeeDetails(emp),
-                    borderRadius: BorderRadius.circular(16),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 12,
+                child: Zylu3DCard(
+                  onTap: () => onOpenEmployeeDetails(emp),
+                  borderRadius: 18,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  boxShadow: ZyluShadows.card,
+                  child: Row(
+                    children: [
+                      EmployeeAvatar(
+                        initials: emp.initials,
+                        variant: emp.avatarVariant,
+                        radius: 22,
+                        highlightEligible: eligible,
                       ),
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: ZyluColors.borderLight),
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.03),
-                            blurRadius: 10,
-                            offset: const Offset(0, 4),
-                          ),
-                        ],
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              emp.name,
+                              style: const TextStyle(
+                                color: ZyluColors.textPrimary,
+                                fontSize: 15,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              emp.designation,
+                              style: const TextStyle(
+                                color: ZyluColors.textSecondary,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Row(
-                        children: [
-                          EmployeeAvatar(
-                            initials: emp.initials,
-                            variant: emp.avatarVariant,
-                            radius: 22,
-                            highlightEligible: eligible,
+                      if (eligible)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  emp.name,
-                                  style: const TextStyle(
-                                    color: ZyluColors.textPrimary,
-                                    fontSize: 15,
-                                    fontWeight: FontWeight.w700,
-                                  ),
-                                ),
-                                const SizedBox(height: 2),
-                                Text(
-                                  emp.designation,
-                                  style: const TextStyle(
-                                    color: ZyluColors.textSecondary,
-                                    fontSize: 12.5,
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ],
+                          decoration: BoxDecoration(
+                            color: ZyluColors.eligibleGreen,
+                            borderRadius: BorderRadius.circular(999),
+                          ),
+                          child: const Text(
+                            '5+ Yrs',
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
-                          if (eligible)
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 10,
-                                vertical: 5,
-                              ),
-                              decoration: BoxDecoration(
-                                color: ZyluColors.eligibleGreen,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: const Text(
-                                '5+ Yrs',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11.5,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            )
-                          else
-                            const Icon(
-                              Icons.chevron_right_rounded,
-                              color: ZyluColors.textMuted,
-                            ),
-                        ],
-                      ),
-                    ),
+                        )
+                      else
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: ZyluColors.textMuted,
+                        ),
+                    ],
                   ),
                 ),
               );
@@ -618,6 +573,7 @@ class DashboardScreen extends StatelessWidget {
           ],
         ),
       ),
+    ),
     );
   }
 }
@@ -641,71 +597,53 @@ class _StatCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ZyluScaleTap(
-      child: Material(
-        color: ZyluColors.surfaceCard,
-        borderRadius: BorderRadius.circular(18),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: BorderRadius.circular(18),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    return Zylu3DCard(
+      onTap: onTap,
+      borderRadius: 20,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      boxShadow: ZyluShadows.card,
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 40,
+            height: 40,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: ZyluColors.borderLight),
+              color: iconBg,
+              shape: BoxShape.circle,
               boxShadow: [
                 BoxShadow(
-                  color: Colors.black.withValues(alpha: 0.04),
-                  blurRadius: 12,
-                  offset: const Offset(0, 5),
+                  color: iconColor.withValues(alpha: 0.16),
+                  blurRadius: 8,
+                  offset: const Offset(0, 3),
                 ),
               ],
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  width: 38,
-                  height: 38,
-                  decoration: BoxDecoration(
-                    color: iconBg,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, color: iconColor, size: 22),
-                ),
-                const SizedBox(height: 8),
-                TweenAnimationBuilder<int>(
-                  tween: IntTween(begin: 0, end: count),
-                  duration: const Duration(milliseconds: 520),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) {
-                    return Text(
-                      '$value',
-                      style: const TextStyle(
-                        color: ZyluColors.textPrimary,
-                        fontSize: 22,
-                        fontWeight: FontWeight.w800,
-                        height: 1.0,
-                      ),
-                    );
-                  },
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  label,
-                  textAlign: TextAlign.center,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: ZyluColors.textSecondary,
-                    fontSize: 12,
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
+            child: Icon(icon, color: iconColor, size: 22),
+          ),
+          const SizedBox(height: 8),
+          ZyluAnimatedCounter(
+            value: count,
+            style: const TextStyle(
+              color: ZyluColors.textPrimary,
+              fontSize: 22,
+              fontWeight: FontWeight.w800,
+              height: 1.0,
             ),
           ),
-        ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            textAlign: TextAlign.center,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(
+              color: ZyluColors.textSecondary,
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+        ],
       ),
     );
   }
