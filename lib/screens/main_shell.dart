@@ -26,11 +26,35 @@ class MainShell extends StatefulWidget {
 }
 
 class _MainShellState extends State<MainShell> {
-  int _tabIndex = 0;
+  final List<int> _tabHistory = <int>[0];
+
+  int get _tabIndex => _tabHistory.last;
+
+  void _selectTab(int index) {
+    if (index == _tabIndex) return;
+    setState(() {
+      _tabHistory.add(index);
+      if (_tabHistory.length > 20) {
+        _tabHistory.removeAt(0);
+      }
+    });
+  }
+
+  void _goBackToPreviousTab() {
+    if (_tabHistory.length > 1) {
+      setState(() => _tabHistory.removeLast());
+    } else if (_tabIndex != 0) {
+      setState(() {
+        _tabHistory
+          ..clear()
+          ..add(0);
+      });
+    }
+  }
 
   void _openDirectoryWithFilter(EmployeeFilter filter) {
     widget.store.setFilter(filter);
-    setState(() => _tabIndex = 1);
+    _selectTab(1);
   }
 
   void _openEmployeeDetails(Employee employee) {
@@ -58,10 +82,10 @@ class _MainShellState extends State<MainShell> {
       animation: widget.store,
       builder: (context, _) {
         return PopScope(
-          canPop: _tabIndex == 0,
+          canPop: _tabHistory.length <= 1 && _tabIndex == 0,
           onPopInvokedWithResult: (didPop, _) {
-            if (!didPop && _tabIndex != 0) {
-              setState(() => _tabIndex = 0);
+            if (!didPop) {
+              _goBackToPreviousTab();
             }
           },
           child: Scaffold(
@@ -75,24 +99,24 @@ class _MainShellState extends State<MainShell> {
                 ),
                 EmployeeDirectoryScreen(
                   store: widget.store,
-                  onBackToHome: () => setState(() => _tabIndex = 0),
+                  onBackToHome: _goBackToPreviousTab,
                   onOpenEmployeeDetails: _openEmployeeDetails,
                 ),
                 ReportsScreen(
                   store: widget.store,
                   onViewEligible: () =>
                       _openDirectoryWithFilter(EmployeeFilter.eligible),
-                  onBackToHome: () => setState(() => _tabIndex = 0),
+                  onBackToHome: _goBackToPreviousTab,
                 ),
                 ProfileScreen(
                   onLogout: widget.onLogout,
-                  onBackToHome: () => setState(() => _tabIndex = 0),
+                  onBackToHome: _goBackToPreviousTab,
                 ),
               ],
             ),
             bottomNavigationBar: ZyluBottomNav(
               currentIndex: _tabIndex,
-              onTabSelected: (index) => setState(() => _tabIndex = index),
+              onTabSelected: _selectTab,
               onAddPressed: _openAddEmployee,
             ),
           ),

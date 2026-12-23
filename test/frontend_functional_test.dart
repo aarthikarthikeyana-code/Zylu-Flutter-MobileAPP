@@ -465,12 +465,57 @@ void main() {
     expect(find.text('Employee\nManagement'), findsOneWidget);
     expect(find.text('Smart People. Stronger Team.'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 2500));
+    await tester.pump(const Duration(milliseconds: 3700));
     expect(finishCount, 1);
 
     // Extra tap after completion must not trigger duplicate navigation
     await tester.tap(find.byType(SplashScreen));
     await tester.pump();
     expect(finishCount, 1);
+  });
+
+  testWidgets('Mobile back button navigates through previous tab history',
+      (tester) async {
+    final store = _createMockStore();
+    await store.initialize();
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ZyluTheme.lightTheme,
+        home: MainShell(store: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    int currentTab() =>
+        tester.widget<IndexedStack>(find.byType(IndexedStack)).index ?? -1;
+
+    // Navigate: Home (0) -> Employees (1) -> Reports (2) -> Profile (3)
+    await tester.tap(find.text('Employees'));
+    await tester.pumpAndSettle();
+    expect(currentTab(), 1);
+
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    expect(currentTab(), 2);
+
+    await tester.tap(find.text('Profile'));
+    await tester.pumpAndSettle();
+    expect(currentTab(), 3);
+
+    // System back: Profile (3) -> Reports (2)
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(currentTab(), 2);
+
+    // System back: Reports (2) -> Employees (1)
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(currentTab(), 1);
+
+    // System back: Employees (1) -> Dashboard (0)
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(currentTab(), 0);
   });
 }
