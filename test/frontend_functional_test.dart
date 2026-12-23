@@ -257,13 +257,28 @@ void main() {
     expect(find.text('Workforce Reports'), findsOneWidget);
     expect(find.text('1 Eligible Employees'), findsOneWidget);
 
-    // Profile tab & Logout
+    // Profile tab & Logout confirmation popup
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Zylu HR Admin'), findsOneWidget);
     await tester.ensureVisible(find.text('Logout'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+
+    // Confirmation popup appears; Cancel keeps user logged in
+    expect(
+      find.text('Are you sure you want to log out of Zylu Admin?'),
+      findsOneWidget,
+    );
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(loggedOut, isFalse);
+
+    // Confirm Logout triggers onLogout
+    await tester.tap(find.text('Logout'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ElevatedButton, 'Logout'));
     await tester.pump();
     expect(loggedOut, isTrue);
   });

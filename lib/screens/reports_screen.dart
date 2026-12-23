@@ -9,10 +9,12 @@ class ReportsScreen extends StatelessWidget {
     super.key,
     required this.store,
     required this.onViewEligible,
+    this.onBackToHome,
   });
 
   final EmployeeStore store;
   final VoidCallback onViewEligible;
+  final VoidCallback? onBackToHome;
 
   @override
   Widget build(BuildContext context) {
@@ -25,16 +27,31 @@ class ReportsScreen extends StatelessWidget {
 
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
         children: [
-          const Text(
-            'Workforce Reports',
-            style: TextStyle(
-              color: ZyluColors.textPrimary,
-              fontSize: 24,
-              fontWeight: FontWeight.w800,
-              letterSpacing: -0.4,
-            ),
+          Row(
+            children: [
+              if (onBackToHome != null)
+                IconButton(
+                  onPressed: onBackToHome,
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: ZyluColors.textPrimary,
+                  ),
+                ),
+              if (onBackToHome != null) const SizedBox(width: 10),
+              const Text(
+                'Workforce Reports',
+                style: TextStyle(
+                  color: ZyluColors.textPrimary,
+                  fontSize: 24,
+                  fontWeight: FontWeight.w800,
+                  letterSpacing: -0.4,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 4),
           const Text(

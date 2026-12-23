@@ -57,32 +57,44 @@ class _MainShellState extends State<MainShell> {
     return AnimatedBuilder(
       animation: widget.store,
       builder: (context, _) {
-        return Scaffold(
-          body: IndexedStack(
-            index: _tabIndex,
-            children: [
-              DashboardScreen(
-                store: widget.store,
-                onNavigateToDirectory: _openDirectoryWithFilter,
-                onOpenEmployeeDetails: _openEmployeeDetails,
-              ),
-              EmployeeDirectoryScreen(
-                store: widget.store,
-                onBackToHome: () => setState(() => _tabIndex = 0),
-                onOpenEmployeeDetails: _openEmployeeDetails,
-              ),
-              ReportsScreen(
-                store: widget.store,
-                onViewEligible: () =>
-                    _openDirectoryWithFilter(EmployeeFilter.eligible),
-              ),
-              ProfileScreen(onLogout: widget.onLogout),
-            ],
-          ),
-          bottomNavigationBar: ZyluBottomNav(
-            currentIndex: _tabIndex,
-            onTabSelected: (index) => setState(() => _tabIndex = index),
-            onAddPressed: _openAddEmployee,
+        return PopScope(
+          canPop: _tabIndex == 0,
+          onPopInvokedWithResult: (didPop, _) {
+            if (!didPop && _tabIndex != 0) {
+              setState(() => _tabIndex = 0);
+            }
+          },
+          child: Scaffold(
+            body: IndexedStack(
+              index: _tabIndex,
+              children: [
+                DashboardScreen(
+                  store: widget.store,
+                  onNavigateToDirectory: _openDirectoryWithFilter,
+                  onOpenEmployeeDetails: _openEmployeeDetails,
+                ),
+                EmployeeDirectoryScreen(
+                  store: widget.store,
+                  onBackToHome: () => setState(() => _tabIndex = 0),
+                  onOpenEmployeeDetails: _openEmployeeDetails,
+                ),
+                ReportsScreen(
+                  store: widget.store,
+                  onViewEligible: () =>
+                      _openDirectoryWithFilter(EmployeeFilter.eligible),
+                  onBackToHome: () => setState(() => _tabIndex = 0),
+                ),
+                ProfileScreen(
+                  onLogout: widget.onLogout,
+                  onBackToHome: () => setState(() => _tabIndex = 0),
+                ),
+              ],
+            ),
+            bottomNavigationBar: ZyluBottomNav(
+              currentIndex: _tabIndex,
+              onTabSelected: (index) => setState(() => _tabIndex = index),
+              onAddPressed: _openAddEmployee,
+            ),
           ),
         );
       },

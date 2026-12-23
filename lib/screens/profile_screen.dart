@@ -8,17 +8,72 @@ class ProfileScreen extends StatelessWidget {
   const ProfileScreen({
     super.key,
     this.onLogout,
+    this.onBackToHome,
   });
 
   final VoidCallback? onLogout;
+  final VoidCallback? onBackToHome;
+
+  Future<void> _confirmLogout(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: ZyluColors.background,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: const Text(
+          'Logout',
+          style: TextStyle(
+            color: ZyluColors.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
+        ),
+        content: const Text(
+          'Are you sure you want to log out of Zylu Admin?',
+          style: TextStyle(color: ZyluColors.textSecondary),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text(
+              'Cancel',
+              style: TextStyle(color: ZyluColors.textSecondary),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Logout'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) {
+      onLogout?.call();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+        padding: const EdgeInsets.fromLTRB(20, 14, 20, 28),
         children: [
-          const Center(child: ZyluLogo(scale: 0.85)),
+          Row(
+            children: [
+              if (onBackToHome != null)
+                IconButton(
+                  onPressed: onBackToHome,
+                  icon: const Icon(
+                    Icons.arrow_back_rounded,
+                    color: ZyluColors.textPrimary,
+                  ),
+                ),
+              const Expanded(
+                child: Center(child: ZyluLogo(scale: 0.85)),
+              ),
+              if (onBackToHome != null) const SizedBox(width: 48),
+            ],
+          ),
           const SizedBox(height: 24),
           ZyluEntrance(
             delayMs: 60,
@@ -105,7 +160,7 @@ class ProfileScreen extends StatelessWidget {
               delayMs: 260,
               child: ZyluScaleTap(
                 child: OutlinedButton.icon(
-                  onPressed: onLogout,
+                  onPressed: () => _confirmLogout(context),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: ZyluColors.primaryRed,
                     side: const BorderSide(color: ZyluColors.primaryRed),
