@@ -868,20 +868,94 @@ class _CinematicBackdropPainter extends CustomPainter {
     final bgRect = Offset.zero & size;
     final shift = math.sin(progress * math.pi * 2) * 0.07;
 
-    // Rich soft pink & blush gradient
+    // Transition smoothly from the uploaded rose-pink starburst opening (0..0.38)
+    // to the clean soft-blush brand composition (0.38..1.0) so black text stays crisp.
+    final openBlend = (progress / 0.38).clamp(0.0, 1.0);
+    final c0 = Color.lerp(
+      const Color(0xFFE77895),
+      const Color(0xFFFFB5BF),
+      openBlend,
+    )!;
+    final c1 = Color.lerp(
+      const Color(0xFFF39CB3),
+      const Color(0xFFFFD4DB),
+      openBlend,
+    )!;
+    final c2 = Color.lerp(
+      const Color(0xFFDC6A8B),
+      const Color(0xFFFFEAED),
+      openBlend,
+    )!;
+    final c3 = Color.lerp(
+      const Color(0xFFBD4E70),
+      ZyluColors.background,
+      openBlend,
+    )!;
+
     final bgPaint = Paint()
       ..shader = LinearGradient(
         begin: Alignment(-0.22 + shift, -1.0),
-        end: Alignment(0.22 - shift, 0.74),
-        colors: const [
-          Color(0xFFFFB5BF),
-          Color(0xFFFFD4DB),
-          Color(0xFFFFEAED),
-          ZyluColors.background,
-        ],
-        stops: const [0.0, 0.26, 0.50, 0.74],
+        end: Alignment(0.22 - shift, 0.78),
+        colors: [c0, c1, c2, c3],
+        stops: const [0.0, 0.28, 0.56, 0.86],
       ).createShader(bgRect);
     canvas.drawRect(bgRect, bgPaint);
+
+    // Central luminous radial starburst from uploaded reference
+    final burstY = size.height * (0.44 - (0.28 * openBlend));
+    final burstCenter = Offset(size.width * 0.5, burstY);
+    final burstStrength = (1.0 - (openBlend * 0.58)).clamp(0.32, 1.0);
+    final burstRadius = size.width * (0.72 - (0.18 * openBlend));
+    final burstPaint = Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Colors.white.withValues(alpha: 0.90 * burstStrength),
+          const Color(0xFFFFD1DC).withValues(alpha: 0.55 * burstStrength),
+          const Color(0xFFFF9BB2).withValues(alpha: 0.22 * burstStrength),
+          Colors.transparent,
+        ],
+        stops: const [0.0, 0.18, 0.48, 1.0],
+      ).createShader(Rect.fromCircle(center: burstCenter, radius: burstRadius));
+    canvas.drawCircle(burstCenter, burstRadius, burstPaint);
+
+    // Sweeping curved pink/white light ribbons + diagonal laser streak
+    final ribbonAlpha = (1.0 - (openBlend * 0.65)).clamp(0.22, 1.0);
+    final ribbonShift = (progress - 0.5) * size.height * 0.16;
+
+    final arcGlow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 10
+      ..color = const Color(0xFFFFCFE0).withValues(alpha: 0.45 * ribbonAlpha)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 12);
+    final arcCore = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.6
+      ..color = Colors.white.withValues(alpha: 0.85 * ribbonAlpha);
+
+    final sweepArc = Path()
+      ..moveTo(-20, size.height * 0.54 + ribbonShift)
+      ..quadraticBezierTo(
+        size.width * 0.42,
+        size.height * 0.48 + ribbonShift * 0.4,
+        size.width + 20,
+        size.height * 0.26 - ribbonShift * 0.5,
+      );
+    canvas.drawPath(sweepArc, arcGlow);
+    canvas.drawPath(sweepArc, arcCore);
+
+    final laserGlow = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 7
+      ..color = const Color(0xFFFFB8CE).withValues(alpha: 0.55 * ribbonAlpha)
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+    final laserCore = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.0
+      ..color = Colors.white.withValues(alpha: 0.90 * ribbonAlpha);
+    final laserStart = Offset(-20, size.height * 0.58 - ribbonShift * 0.4);
+    final laserEnd = Offset(size.width + 20, size.height * 0.82 - ribbonShift);
+    canvas.drawLine(laserStart, laserEnd, laserGlow);
+    canvas.drawLine(laserStart, laserEnd, laserCore);
 
     // Expanding glowing circular energy rings in upper-center
     final energyCenter = Offset(size.width * 0.5, size.height * 0.14);
@@ -889,7 +963,7 @@ class _CinematicBackdropPainter extends CustomPainter {
       final ringT = (energyProgress - r * 0.18).clamp(0.0, 1.0);
       if (ringT <= 0.0) continue;
       final radius = (size.width * 0.14) + (size.width * 0.52 * ringT);
-      final ringAlpha = (1.0 - ringT) * 0.34;
+      final ringAlpha = (1.0 - ringT) * 0.36;
       final ringPaint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.4
@@ -918,30 +992,21 @@ class _CinematicBackdropPainter extends CustomPainter {
       ..close();
     canvas.drawPath(mainRay, streakPaint);
 
-    final thinStreakPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.24)
-      ..strokeWidth = 1.6;
-    canvas.drawLine(
-      Offset(size.width * 0.72 - streakOffset * 0.6, 0),
-      Offset(size.width * 0.40 - streakOffset * 0.6, size.height * 0.48),
-      thinStreakPaint,
-    );
-
-    // 3D depth parallax glowing particles
+    // 3D depth parallax glowing bokeh particles
     for (int i = 0; i < _particleSeeds.length; i++) {
       final seed = _particleSeeds[i];
       final speed = 0.08 + (i % 3) * 0.04;
-      final yDrift = ((seed.dy - (progress * speed)) % 0.58);
-      final xParallax = math.sin((progress * math.pi * 2) + i) * 6.0;
+      final yDrift = ((seed.dy - (progress * speed)) % 0.62);
+      final xParallax = math.sin((progress * math.pi * 2) + i) * 7.0;
       final cx = (seed.dx * size.width) + xParallax;
       final cy = yDrift * size.height;
       final pulse =
-          0.30 + (0.45 * (0.5 + 0.5 * math.sin((progress * math.pi * 2) + i)));
-      final radius = 1.8 + (i % 3) * 1.2;
+          0.32 + (0.48 * (0.5 + 0.5 * math.sin((progress * math.pi * 2) + i)));
+      final radius = i % 4 == 0 ? 5.5 : (2.0 + (i % 3) * 1.2);
 
       final glowPaint = Paint()
         ..color = Colors.white.withValues(alpha: pulse)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, i % 4 == 0 ? 6 : 3);
       canvas.drawCircle(Offset(cx, cy), radius, glowPaint);
     }
   }
